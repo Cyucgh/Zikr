@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>حافظ | تطبيق الحفظ والمراجعة</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --border: #2a2f45;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: rgba(201,168,76,0.15);
+    --text: #e8e4d9;
+    --text-muted: #7a7f94;
+    --accent: #4a7fa5;
+    --danger: #c0392b;
+    --success: #27ae60;
+    --radius: 16px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,168,76,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 90% 90%, rgba(74,127,165,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; min-height: 100vh; }
+
+  /* Header */
+  header {
+    padding: 28px 20px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(201,168,76,0.05) 0%, transparent 100%);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .logo {
+    font-family: 'Amiri', serif;
+    font-size: 32px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 16px;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    margin: 16px 16px 0;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: var(--text-muted);
+  }
+
+  .tab.active {
+    background: var(--gold-dim);
+    color: var(--gold);
+    border: 1px solid rgba(201,168,76,0.3);
+  }
+
+  /* Content sections */
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+
+  /* Add Text Form */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 4px;
+    height: 18px;
+    background: var(--gold);
+    border-radius: 2px;
+    display: block;
+  }
+
+  input[type="text"], textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+    resize: vertical;
+    direction: rtl;
+  }
+
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+  }
+
+  input[type="number"] {
+    width: 80px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    outline: none;
+    text-align: center;
+    transition: border-color 0.3s;
+  }
+
+  input[type="number"]:focus {
+    border-color: var(--gold);
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group { margin-bottom: 14px; }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+  }
+
+  .form-row .form-group { flex: 1; }
+
+  .btn {
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    color: #0d0f14;
+    width: 100%;
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(201,168,76,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Text Items List */
+  .texts-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .text-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .text-item:hover { border-color: rgba(201,168,76,0.3); }
+
+  .text-item.completed {
+    opacity: 0.5;
+    border-color: var(--success);
+  }
+
+  .text-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .text-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .text-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .order-badge {
+    width: 28px;
+    height: 28px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .text-body {
+    padding: 14px 16px;
+    font-family: 'Amiri', serif;
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.3s;
+    word-break: break-word;
+  }
+
+  .text-body:hover { background: rgba(201,168,76,0.03); }
+
+  .text-body.reading-mode {
+    font-size: 15px;
+    letter-spacing: 0.2px;
+  }
+
+  /* Progress bar */
+  .progress-section {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .progress-count {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 3px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .progress-fill.complete {
+    background: linear-gradient(90deg, var(--success), #2ecc71);
+  }
+
+  /* Reading controls */
+  .reading-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  .read-btn {
+    flex: 1;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 8px;
+    padding: 8px;
+    color: var(--gold);
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .read-btn:hover { background: rgba(201,168,76,0.25); }
+  .read-btn:active { transform: scale(0.97); }
+
+  .read-btn.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: transparent;
+  }
+
+  .delete-btn {
+    width: 32px;
+    height: 32px;
+    background: rgba(192,57,43,0.1);
+    border: 1px solid rgba(192,57,43,0.2);
+    border-radius: 8px;
+    color: var(--danger);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+  }
+
+  .delete-btn:hover { background: rgba(192,57,43,0.2); }
+
+  /* Sort controls */
+  .sort-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .sort-btn {
+    padding: 7px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .sort-btn.active {
+    background: var(--gold-dim);
+    border-color: rgba(201,168,76,0.4);
+    color: var(--gold);
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-icon {
+    font-size: 52px;
+    margin-bottom: 16px;
+    opacity: 0.4;
+  }
+
+  .empty-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .empty-desc { font-size: 13px; line-height: 1.6; }
+
+  /* Celebration animation */
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .text-item { animation: fadeSlide 0.3s ease; }
+
+  .completed-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(39,174,96,0.15);
+    border: 1px solid rgba(39,174,96,0.3);
+    color: var(--success);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 6px;
+  }
+
+  /* Notification */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold);
+    z-index: 999;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Drag handles */
+  .drag-handle {
+    cursor: grab;
+    color: var(--text-muted);
+    padding: 0 4px;
+    font-size: 16px;
+    opacity: 0.5;
+    user-select: none;
+  }
+
+  .drag-handle:hover { opacity: 1; color: var(--gold); }
+
+  .text-item.dragging {
+    opacity: 0.4;
+    border-color: var(--gold);
+    transform: scale(0.98);
+  }
+
+  .text-item.drag-over {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(201,168,76,0.2);
+  }
+
+  /* Session section */
+  .session-card {
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(74,127,165,0.06));
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .session-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+
+  .session-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .big-progress {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .big-progress span {
+    font-size: 20px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <div class="logo">حافِظ</div>
+    <div class="subtitle">تطبيق المراجعة والحفظ</div>
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-num" id="totalTexts">0</div>
+        <div class="stat-label">نص</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="totalReads">0</div>
+        <div class="stat-label">قراءة</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="completedTexts">0</div>
+        <div class="stat-label">مكتمل</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('add')">➕ إضافة</div>
+    <div class="tab" onclick="switchTab('review')">📖 المراجعة</div>
+    <div class="tab" onclick="switchTab('stats')">📊 التقدم</div>
+  </div>
+
+  <!-- ADD TAB -->
+  <div class="section active" id="tab-add">
+    <div class="card">
+      <div class="card-title">نص جديد</div>
+      <div class="form-group">
+        <label>عنوان النص</label>
+        <input type="text" id="newTitle" placeholder="مثال: سورة الفاتحة، حديث، قصيدة...">
+      </div>
+      <div class="form-group">
+        <label>النص</label>
+        <textarea id="newContent" rows="5" placeholder="اكتب النص هنا..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>عدد مرات القراءة</label>
+          <input type="number" id="newTarget" value="5" min="1" max="100">
+        </div>
+        <div class="form-group">
+          <label>الترتيب</label>
+          <input type="number" id="newOrder" value="1" min="1" max="999" style="width:80px">
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addText()">✦ إضافة النص</button>
+    </div>
+  </div>
+
+  <!-- REVIEW TAB -->
+  <div class="section" id="tab-review">
+    <div class="sort-controls">
+      <button class="sort-btn active" id="sort-order" onclick="setSort('order')">ترتيب ↕</button>
+      <button class="sort-btn" id="sort-progress" onclick="setSort('progress')">التقدم</button>
+      <button class="sort-btn" id="sort-alpha" onclick="setSort('alpha')">أبجدي</button>
+      <button class="sort-btn" id="sort-remaining" onclick="setSort('remaining')">المتبقي</button>
+    </div>
+    <div class="texts-list" id="textsList"></div>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="empty-icon">📜</div>
+      <div class="empty-title">لا توجد نصوص بعد</div>
+      <div class="empty-desc">اذهب لتبويب "إضافة" لإضافة أول نص تريد حفظه</div>
+    </div>
+  </div>
+
+  <!-- STATS TAB -->
+  <div class="section" id="tab-stats">
+    <div class="session-card">
+      <div class="session-title">✦ تقدمك اليوم</div>
+      <div class="session-desc">إجمالي القراءات المنجزة</div>
+      <div class="big-progress" id="overallProgress">0<span>%</span></div>
+    </div>
+    <div id="statsList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let texts = JSON.parse(localStorage.getItem('hafiz_texts') || '[]');
+let currentSort = 'order';
+let dragSrc = null;
+
+function save() {
+  localStorage.setItem('hafiz_texts', JSON.stringify(texts));
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('totalTexts').textContent = texts.length;
+  const totalReads = texts.reduce((a, t) => a + t.current, 0);
+  document.getElementById('totalReads').textContent = totalReads;
+  const completed = texts.filter(t => t.current >= t.target).length;
+  document.getElementById('completedTexts').textContent = completed;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function addText() {
+  const title = document.getElementById('newTitle').value.trim();
+  const content = document.getElementById('newContent').value.trim();
+  const target = parseInt(document.getElementById('newTarget').value) || 5;
+  const order = parseInt(document.getElementById('newOrder').value) || texts.length + 1;
+
+  if (!title || !content) { showToast('⚠️ الرجاء إدخال العنوان والنص'); return; }
+
+  texts.push({ id: Date.now(), title, content, target, current: 0, order });
+  texts.sort((a, b) => a.order - b.order);
+
+  document.getElementById('newTitle').value = '';
+  document.getElementById('newContent').value = '';
+  document.getElementById('newOrder').value = texts.length + 1;
+
+  save();
+  renderTexts();
+  showToast('✦ تمت إضافة النص');
+  switchTab('review');
+}
+
+function setSort(type) {
+  currentSort = type;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sort-' + type).classList.add('active');
+  renderTexts();
+}
+
+function getSortedTexts() {
+  const arr = [...texts];
+  if (currentSort === 'order') return arr.sort((a, b) => a.order - b.order);
+  if (currentSort === 'alpha') return arr.sort((a, b) => a.title.localeCompare(b.title, 'ar'));
+  if (currentSort === 'progress') return arr.sort((a, b) => (b.current/b.target) - (a.current/a.target));
+  if (currentSort === 'remaining') return arr.sort((a, b) => (a.target - a.current) - (b.target - b.current));
+  return arr;
+}
+
+function renderTexts() {
+  const list = document.getElementById('textsList');
+  const empty = document.getElementById('emptyState');
+
+  if (texts.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const sorted = getSortedTexts();
+  list.innerHTML = sorted.map((t, i) => {
+    const pct = Math.min(100, Math.round((t.current / t.target) * 100));
+    const done = t.current >= t.target;
+    return `
+    <div class="text-item ${done ? 'completed' : ''}" data-id="${t.id}"
+      draggable="true"
+      ondragstart="dragStart(event)"
+      ondragover="dragOver(event)"
+      ondrop="drop(event)"
+      ondragend="dragEnd(event)">
+      <div class="text-item-header">
+        <span class="drag-handle">⠿</span>
+        <div class="order-badge">${t.order}</div>
+        <div class="text-title" style="margin: 0 8px">${t.title}</div>
+        ${done ? `<span class="completed-label">✓ مكتمل</span>` : ''}
+        <button class="delete-btn" onclick="deleteText(${t.id})">🗑</button>
+      </div>
+      <div class="text-body" onclick="markRead(${t.id})" title="اضغط لتسجيل قراءة">
+        ${t.content}
+      </div>
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-label">🎯 الهدف: ${t.target} مرة</span>
+          <span class="progress-count">${t.current} / ${t.target}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill ${done ? 'complete' : ''}" style="width:${pct}%"></div>
+        </div>
+      </div>
+      <div class="reading-controls">
+        <button class="read-btn ${done ? 'disabled' : ''}" onclick="markRead(${t.id})">
+          ${done ? '✓ اكتملت القراءة' : `📖 سجّل قراءة (${t.target - t.current} متبقي)`}
+        </button>
+        <button class="read-btn btn-ghost" style="flex:0; padding:8px 10px; background:transparent; border:1px solid var(--border); color:var(--text-muted)" onclick="resetText(${t.id})" title="إعادة تعيين">↺</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  updateStats();
+}
+
+function markRead(id) {
+  const t = texts.find(x => x.id === id);
+  if (!t || t.current >= t.target) return;
+  t.current++;
+  save();
+  renderTexts();
+  if (t.current >= t.target) {
+    setTimeout(() => showToast('🏆 أحسنت! اكتملت قراءة: ' + t.title), 200);
+  } else {
+    showToast(`✦ قراءة ${t.current}/${t.target} — ${t.title}`);
+  }
+}
+
+function resetText(id) {
+  const t = texts.find(x => x.id === id);
+  if (!t) return;
+  t.current = 0;
+  save();
+  renderTexts();
+  showToast('↺ تم إعادة تعيين: ' + t.title);
+}
+
+function deleteText(id) {
+  if (!confirm('هل تريد حذف هذا النص؟')) return;
+  texts = texts.filter(x => x.id !== id);
+  save();
+  renderTexts();
+  showToast('🗑 تم الحذف');
+}
+
+// Drag and drop
+function dragStart(e) {
+  dragSrc = e.currentTarget;
+  dragSrc.classList.add('dragging');
+  e.dataTransfer.effectAllowed = 'move';
+}
+function dragOver(e) {
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  document.querySelectorAll('.text-item').forEach(el => el.classList.remove('drag-over'));
+  if (e.currentTarget !== dragSrc) e.currentTarget.classList.add('drag-over');
+}
+function drop(e) {
+  e.preventDefault();
+  const target = e.currentTarget;
+  if (target === dragSrc) return;
+  const srcId = parseInt(dragSrc.dataset.id);
+  const tgtId = parseInt(target.dataset.id);
+  const srcText = texts.find(x => x.id === srcId);
+  const tgtText = texts.find(x => x.id === tgtId);
+  const tmpOrder = srcText.order;
+  srcText.order = tgtText.order;
+  tgtText.order = tmpOrder;
+  texts.sort((a, b) => a.order - b.order);
+  save();
+  renderTexts();
+}
+function dragEnd() {
+  document.querySelectorAll('.text-item').forEach(el => {
+    el.classList.remove('dragging', 'drag-over');
+  });
+  dragSrc = null;
+}
+
+// Stats tab
+function renderStats() {
+  const pct = texts.length === 0 ? 0 :
+    Math.round(texts.reduce((a, t) => a + Math.min(t.current/t.target, 1), 0) / texts.length * 100);
+  document.getElementById('overallProgress').innerHTML = `${pct}<span>%</span>`;
+
+  const list = document.getElementById('statsList');
+  if (texts.length === 0) { list.innerHTML = '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-title">لا توجد إحصائيات بعد</div></div>'; return; }
+
+  const sorted = [...texts].sort((a, b) => (b.current/b.target) - (a.current/a.target));
+  list.innerHTML = sorted.map(t => {
+    const p = Math.min(100, Math.round(t.current/t.target*100));
+    const done = t.current >= t.target;
+    return `
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-weight:700;font-size:14px">${t.title}</div>
+        <div style="font-size:13px;color:${done ? 'var(--success)' : 'var(--gold)'}">
+          ${done ? '✓ مكتمل' : p + '%'}
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill ${done ? 'complete' : ''}" style="width:${p}%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--text-muted)">
+        <span>قرأت ${t.current} مرة</span>
+        <span>الهدف: ${t.target} مرة</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const tabs = ['add', 'review', 'stats'];
+    t.classList.toggle('active', tabs[i] === name);
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'review') renderTexts();
+  if (name === 'stats') renderStats();
+}
+
+// Init
+updateStats();
+renderTexts();
+</script>
+</body>
+</html>
